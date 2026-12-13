@@ -149,12 +149,8 @@ def chess_parse(fen, text):
         return {'fen':normalized_fen,'fen_valid':True,'status':'PARSE_ERROR','pgn':None,'tree':None,'mainline':[],'errors':[str(exc)]}
 
 
-def connect(db):
-    c=sqlite3.connect(str(db),timeout=60)
-    c.row_factory=sqlite3.Row
-    c.execute('PRAGMA foreign_keys=ON')
-    c.execute('PRAGMA busy_timeout=60000')
-    return c
+from adaptive.runtime import connect
+
 
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS cdb_sources (

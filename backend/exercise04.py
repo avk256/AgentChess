@@ -137,8 +137,9 @@ def _description(topic, mode, mate_in):
     return text
 
 
-def start_session(db,user_id,topic,difficulty=None,mate_in=None):
+def start_session(db,user_id,topic,difficulty=None,mate_in=None,exercise_id=None):
     where,args=_condition(topic,difficulty,mate_in)
+    if exercise_id is not None:where += " AND e.id=?";args.append(exercise_id)
     with connect(db) as c:
         sql=f'''SELECT e.id, e.topic, e.difficulty, e.mate_in, e.starting_fen,
                   e.readiness,e.validation_method,e.answer_uci,r.mainline_json,r.tree_json
@@ -172,7 +173,7 @@ def _load_session(c, user_id, sid):
           WHERE s.id=? AND s.user_id=?''',(sid,user_id)).fetchone()
 
 
-def hint(db,user_id,session_id):
+def hint(db,user_id,session_id,*,count=True):
     with connect(db) as c:
         r=_load_session(c,user_id,session_id)
         if r is None:raise LookupError('Сесію не знайдено')
@@ -180,22 +181,26 @@ def hint(db,user_id,session_id):
         b=_board(r['current_fen'])
         if b is None:raise RuntimeError('Пошкоджений FEN')
         kind=r['session_type'] or ('VERIFIED' if r['readiness']=='READY' else 'SOURCE_LINE')
-        if kind=='EXPLORE': return {'hint':'Авторської лінії немає. Перевірте шахи, взяття та загрози супернику.'}
+        if kind=='EXPLORE':
+            if count:c.execute('UPDATE exercise_sessions SET hint_count=hint_count+1 WHERE id=?',(session_id,))
+            return {'hint':'Авторської лінії немає. Перевірте шахи, взяття та загрози супернику.','hint_type':'general','move_number':b.fullmove_number,'square':None}
         moves=_line(r)
         expected=moves[r['line_index']] if kind=='SOURCE_LINE' and r['line_index']<len(moves) else None
         if kind=='VERIFIED':
             opts=json.loads(r['answer_uci'] or '[]')
             expected=opts[0] if opts else None
+        square=None; hint_type='general'
         try:
             mv=chess.Move.from_uci(expected)
             if mv not in b.legal_moves:raise ValueError()
             piece=b.piece_at(mv.from_square)
+            square=chess.square_name(mv.from_square);hint_type='piece_square'
             names={chess.PAWN:'пішака',chess.KNIGHT:'коня',chess.BISHOP:'слона',chess.ROOK:'туру',chess.QUEEN:'ферзя',chess.KING:'короля'}
             text=f"Підказка: розгляньте {names.get(piece.piece_type,'фігуру') if piece else 'фігуру'} на {chess.square_name(mv.from_square)}."
         except (ValueError,TypeError):
             text='Перевірте можливі шахи, взяття та загрози.'
-        c.execute('UPDATE exercise_sessions SET hint_count=hint_count+1 WHERE id=?',(session_id,))
-        return {'hint':text}
+        if count:c.execute('UPDATE exercise_sessions SET hint_count=hint_count+1 WHERE id=?',(session_id,))
+        return {'hint':text,'hint_type':hint_type,'move_number':b.fullmove_number,'square':square}
 
 
 def make_move(db,user_id,session_id,move_text):

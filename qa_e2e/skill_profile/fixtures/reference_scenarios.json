@@ -1,0 +1,47 @@
+{
+  "SP_E2E_03": [
+    {
+      "task_index": 0,
+      "action": "clean"
+    },
+    {
+      "task_index": 1,
+      "action": "clean"
+    },
+    {
+      "task_index": 2,
+      "action": "hint"
+    },
+    {
+      "task_index": 2,
+      "action": "clean"
+    },
+    {
+      "task_index": 3,
+      "action": "clean"
+    },
+    {
+      "task_index": 4,
+      "action": "reveal"
+    },
+    {
+      "task_index": 6,
+      "action": "free"
+    },
+    {
+      "task_index": 5,
+      "action": "clean"
+    }
+  ],
+  "SP_E2E_20": {
+    "window_size": 20,
+    "successes": [
+      12,
+      15
+    ],
+    "failures": [
+      8,
+      5
+    ]
+  }
+}

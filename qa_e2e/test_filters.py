@@ -1,0 +1,46 @@
+from playwright.sync_api import expect
+
+def test_FILTER_status_help_exercise(trainer):
+    t = trainer
+    t.start()
+    t.solve()
+    t.restart()
+    t.hint()
+    t.solve()
+    t.history()
+    table = t.loc('lsTable').locator('tbody tr')
+    expect(table).to_have_count(2)
+    t.loc('lsStatus').select_option('solved_clean')
+    expect(table).to_have_count(1)
+    t.loc('lsHelp').select_option('yes')
+    expect(t.loc('lsCount')).to_contain_text('Знайдено 0')
+    t.loc('lsStatus').select_option('')
+    expect(table).to_have_count(1)
+    t.loc('lsHelp').select_option('')
+    t.loc('lsExercise').fill(str(t.task['id']))
+    expect(table).to_have_count(2)
+    t.loc('lsExercise').fill('999999999')
+    expect(t.loc('lsCount')).to_contain_text('Знайдено 0')
+    t.loc('lsExercise').fill('')
+    expect(table).to_have_count(2)
+
+def test_FILTER_other_fields(trainer):
+    t = trainer
+    t.start()
+    t.solve()
+    t.history()
+    table = t.loc('lsTable').locator('tbody tr')
+    row = t.attempt()
+    day = t.p.evaluate('v=>learningLocalDay(v)', row['started_at'])
+    for field, value in [('lsTopic', row['topic_snapshot']), ('lsDifficulty', str(row['difficulty_snapshot'])), ('lsOrigin', 'native')]:
+        t.loc(field).select_option(value)
+        expect(table).to_have_count(1)
+        t.loc(field).select_option('')
+    t.loc('lsFrom').fill(day)
+    t.loc('lsTo').fill(day)
+    expect(table).to_have_count(1)
+    t.loc('lsFrom').fill('2099-01-01')
+    expect(t.loc('lsCount')).to_contain_text('Знайдено 0')
+    t.loc('lsFrom').fill('')
+    t.loc('lsTo').fill('')
+    expect(table).to_have_count(1)

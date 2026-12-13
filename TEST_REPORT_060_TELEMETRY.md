@@ -1,0 +1,7 @@
+# Тестування telemetry2 на AgentChess.tar(1).gz
+
+Вхідна SQLite: 19 таблиць, 33 CDB-джерела, 437 розділів, 18 805 записів, 14 343 вправи, 3 користувачі, 195 exercise_sessions, 195 task_attempts, 216 attempts, 84 games, 38 stockfish_solutions, 25 task_attempt_events, 194 user_task_progress, 190 user_task_exposures. Статуси історії: 66 legacy_completed, 126 interrupted, 1 abandoned, 1 solution_revealed, 1 started. Вихідна integrity_check=ok, foreign_key_check без порушень.
+
+На окремій копії виконано SQL-міграцію двічі: 21 таблиця, усі початкові колонки та рядки (крім службового журналу міграцій) залишилися ідентичними, integrity_check=ok, foreign_key_check без порушень, SHA-256 вихідного файлу незмінна. Міграція fingerprints v2 не виконана через відсутність python-chess; 14 343 v1 залишаються, маркер telemetry2-schema є, повний marker telemetry2 відсутній. Після встановлення chess повторний запуск завершує hash-міграцію. Не тестувалася фактична зміна/злиття історичних hashes.
+
+pytest: 86 passed, 10 skipped (запуск без python-chess; пропуски включають модулі API та шахові тести). Пройшли доступні регресійні тести мінімального SQLite, rollback, idempotency receipt, catalogue exposure, active time/timeout, telemetry verification, post-completion допомога. Python compileall — успішно. Додані API-тести з детермінованими відповідями рушія, але не виконані. Реальний Stockfish, браузер і смартфон не перевірено. Це кандидат для локального тестування, не підтверджений production-реліз.

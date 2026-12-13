@@ -111,28 +111,15 @@ def reset_current_exercise(db, user_id, sid):
     Only sessions/attempts for this user+exercise are reset. Stockfish game
     records remain independent historical games, not solved-task markers.
     """
-    with sqlite3.connect(db) as c:
-        c.row_factory=sqlite3.Row
-        c.execute('PRAGMA foreign_keys=ON')
-        r=c.execute('''SELECT s.id, s.exercise_id,e.record_id,e.starting_fen,e.topic,
-                             e.difficulty,e.mate_in
-           FROM exercise_sessions s JOIN cdb_exercises e ON e.id=s.exercise_id
-           WHERE s.id=? AND s.user_id=?''',(sid,user_id)).fetchone()
-        if not r: raise LookupError('Немає доступної вправи для повторного проходження')
-        n=c.execute('SELECT COUNT(*) FROM exercise_sessions WHERE user_id=? AND exercise_id=?',
-                    (user_id,r['exercise_id'])).fetchone()[0]
-        attempts=c.execute('DELETE FROM attempts WHERE user_id=? AND record_id=?',
-                           (user_id,r['record_id'])).rowcount
-        c.execute('DELETE FROM exercise_sessions WHERE user_id=? AND exercise_id=? AND id<>?',
-                  (user_id,r['exercise_id'],sid))
-        c.execute('''UPDATE exercise_sessions SET current_fen=?,line_index=0,
-                     wrong_attempts=0,finished=0,finished_at=NULL,session_type=NULL,
-                     hint_count=0 WHERE id=? AND user_id=?''',
-                  (r['starting_fen'],sid,user_id))
-        return {'session_id':sid,'exercise_id':r['exercise_id'],'fen':r['starting_fen'],
-                'topic':r['topic'],'difficulty':r['difficulty'],'mate_in':r['mate_in'],
-                'attempts':0,'finished':False,'reset_sessions':n,'removed_attempts':attempts,
-                'catalog_untouched':True}
+    from adaptive.runtime import connect
+    import secrets
+    from adaptive.schema import now
+    with connect(db) as c:
+        r=c.execute('SELECT e.* FROM exercise_sessions s JOIN cdb_exercises e ON e.id=s.exercise_id WHERE s.id=? AND s.user_id=?',(sid,user_id)).fetchone()
+        if not r:raise LookupError('Сесію не знайдено')
+        new=secrets.token_urlsafe(24)
+        c.execute('INSERT INTO exercise_sessions(id,user_id,exercise_id,current_fen,created_at) VALUES(?,?,?,?,?)',(new,user_id,r['id'],r['starting_fen'],now()))
+        return {'session_id':new,'exercise_id':r['id'],'fen':r['starting_fen'],'topic':r['topic'],'difficulty':r['difficulty'],'mate_in':r['mate_in'],'attempts':0,'finished':False,'catalog_untouched':True}
 
 
 def topic_sources(db, *, selectable=True):

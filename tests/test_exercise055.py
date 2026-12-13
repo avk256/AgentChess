@@ -25,7 +25,7 @@ def sample(tmp_path):
               topic TEXT,difficulty INTEGER,mate_in INTEGER);
           CREATE TABLE exercise_sessions(id TEXT PRIMARY KEY,user_id INTEGER,exercise_id INTEGER,
               current_fen TEXT,line_index INTEGER DEFAULT 0,wrong_attempts INTEGER DEFAULT 0,
-              finished INTEGER DEFAULT 0,finished_at TEXT,session_type TEXT,hint_count INTEGER DEFAULT 0);
+              finished INTEGER DEFAULT 0,finished_at TEXT,session_type TEXT,hint_count INTEGER DEFAULT 0,created_at TEXT);
           CREATE TABLE attempts(id INTEGER PRIMARY KEY,user_id INTEGER,record_id INTEGER);
         ''')
         c.executemany('INSERT INTO cdb_sources VALUES (?,?)',[(1,'king_rook_mate.ru.cdb'),(2,'endings_for_beginners.ru.cdb'),(3,'Smyslov_endgame.cdb')])
@@ -37,7 +37,7 @@ def sample(tmp_path):
         c.executemany('INSERT INTO cdb_exercises VALUES (?,?,?,?,?,?)',[
           (10,1,FEN,'базові мати',1,None),(11,2,FEN,'ендшпіль',2,None),
         ])
-        c.executemany('INSERT INTO exercise_sessions VALUES (?,?,?,?,?,?,?,?,?,?)',[
+        c.executemany('INSERT INTO exercise_sessions(id,user_id,exercise_id,current_fen,line_index,wrong_attempts,finished,finished_at,session_type,hint_count) VALUES (?,?,?,?,?,?,?,?,?,?)',[
           ('mine',7,10,'8/8/8/8/8/8/8/8 w - - 0 1',1,2,1,'yesterday','SOURCE_LINE',1),
           ('mine-old',7,10,FEN,0,0,1,'yesterday','SOURCE_LINE',0),
           ('other',8,10,FEN,1,0,1,'yesterday','SOURCE_LINE',0),
@@ -65,11 +65,11 @@ def test_only_current_user_exercise_is_reset(tmp_path):
     r=reset_current_exercise(db,7,'mine')
     assert r['fen']==FEN and not r['finished']
     with sqlite3.connect(db) as c:
-        assert c.execute("SELECT COUNT(*) FROM exercise_sessions WHERE user_id=7 AND exercise_id=10").fetchone()[0]==1
-        assert c.execute("SELECT finished,line_index,wrong_attempts FROM exercise_sessions WHERE id='mine'").fetchone()==(0,0,0)
+        assert c.execute("SELECT COUNT(*) FROM exercise_sessions WHERE user_id=7 AND exercise_id=10").fetchone()[0]==3
+        assert c.execute("SELECT finished,line_index,wrong_attempts FROM exercise_sessions WHERE id='mine'").fetchone()==(1,1,2)
         assert c.execute("SELECT COUNT(*) FROM exercise_sessions WHERE user_id=8").fetchone()[0]==1
         assert c.execute("SELECT COUNT(*) FROM exercise_sessions WHERE id='other-exercise'").fetchone()[0]==1
-        assert c.execute("SELECT COUNT(*) FROM attempts WHERE user_id=7 AND record_id=1").fetchone()[0]==0
+        assert c.execute("SELECT COUNT(*) FROM attempts WHERE user_id=7 AND record_id=1").fetchone()[0]==2
         assert c.execute("SELECT COUNT(*) FROM attempts WHERE user_id=8").fetchone()[0]==1
         assert c.execute("SELECT COUNT(*) FROM attempts WHERE user_id=7 AND record_id=2").fetchone()[0]==1
     with pytest.raises(LookupError):reset_current_exercise(db,8,'mine')

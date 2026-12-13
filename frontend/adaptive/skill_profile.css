@@ -1,0 +1,15 @@
+#sp062Dialog {width:min(1100px,95vw);max-height:90vh;overflow:auto;box-sizing:border-box}
+#sp062Dialog details {margin:.3rem 0;padding-left:.7rem;border-left:1px solid currentColor}
+#sp062Dialog summary {cursor:pointer;overflow-wrap:anywhere}
+#sp062Dialog table {width:100%;border-collapse:collapse}
+#sp062Dialog td,#sp062Dialog th {padding:.35rem;border:1px solid #8886;text-align:left}
+#sp062Dialog .sp-cell {min-width:7rem;white-space:normal;color:#172322;background:#e5e7eb}
+#sp062Dialog .sp-high {background:#b4e0bd}
+#sp062Dialog .sp-medium {background:#f4e1a2}
+#sp062Dialog .sp-needs_development {background:#f3c0bc}
+#sp062Dialog .sp-preliminary {background:#d4e3f6}
+#spDetail button {margin:.2rem;max-width:100%;white-space:normal}
+#spDetail progress {max-width:100%}
+.sp-scope-section {border:1px solid #8886;padding:.65rem;margin:.8rem 0;border-radius:.4rem}
+#sp062Dialog .sp-unassessed {background:transparent;color:inherit;border:1px solid #8888}
+#spBody > div > div > button {margin:.2rem;max-width:100%;white-space:normal}

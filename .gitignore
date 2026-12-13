@@ -1,9 +1,15 @@
-# SQLite databases
+# SQLite databases and backups
 *.sqlite3
 *.sqlite3-*
+*.sqlite3.*
 *.sqlite
+*.sqlite-*
+*.sqlite.*
 *.db
 *.db-*
+*.db.*
+*.bak
+*.backup
 
 # Python environment
 __pycache__/
@@ -11,3 +17,15 @@ __pycache__/
 .pytest_cache/
 .cache/
 .venv/
+
+# Disposable free-training workspace (never commit or back up)
+/runtime/
+
+# Generated QA databases, local marker files, and test results
+/qa_skill_data/
+/reports/
+/qa_artifacts*/
+/test-results/
+/playwright-report/
+*.sqlite3.lock
+*.qa.json

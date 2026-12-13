@@ -1,0 +1,32 @@
+{
+  "schema_version": "0.6.2",
+  "temporary_sessions": {
+    "storage": "sqlite_disk",
+    "database_path": "runtime/untracked.sqlite3",
+    "ttl_seconds": 1800,
+    "cleanup_interval_seconds": 60
+  },
+  "statistics": {
+    "heartbeat_seconds": 15,
+    "idle_timeout_seconds": 120,
+    "interrupt_timeout_seconds": 1800
+  },
+  "learning_statistics": {
+    "version": "0.6.1",
+    "window_size": 20,
+    "alpha": 2,
+    "beta": 2
+  },
+  "skill_profile": {
+    "model_version": "0.6.2.1",
+    "taxonomy_version": "1",
+    "alpha": 2,
+    "beta": 2,
+    "k": 10,
+    "minimum": 10,
+    "high_sample": 30,
+    "medium": 0.6,
+    "high": 0.8,
+    "window_size": 20
+  }
+}

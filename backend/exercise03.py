@@ -20,12 +20,8 @@ TOPICS = ('незахищені фігури', 'подвійний удар', '�
 
 def now(): return dt.datetime.now(dt.timezone.utc).isoformat()
 
-def connect(db):
-    c = sqlite3.connect(str(db), timeout=60)
-    c.row_factory = sqlite3.Row
-    c.execute('PRAGMA foreign_keys=ON')
-    c.execute('PRAGMA busy_timeout=60000')
-    return c
+from adaptive.runtime import connect
+
 
 def init_exercises(db):
     with connect(db) as c:

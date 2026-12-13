@@ -1,0 +1,17 @@
+def test_HINT_active_and_after_error(trainer):
+    t = trainer
+    t.start(mate=2)
+    t.hint()
+    t.attempt(hints_count=1)
+    t.move(t.task['wrong'][0], False)
+    t.hint()
+    t.attempt(hints_count=2, mistakes_count=1)
+    t.move(t.task['line'][0])
+    t.hint()
+    t.attempt(hints_count=3)
+    t.move(t.task['line'][2])
+    t.attempt(status='solved_assisted')
+    assert t.loc('hintBtn').is_disabled()
+    t.restart()
+    t.hint()
+    t.attempt(hints_count=1)

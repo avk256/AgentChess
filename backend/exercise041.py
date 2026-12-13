@@ -57,8 +57,8 @@ def _metadata(c, sid, uid):
     return row, line, tree_count
 
 
-def start_session(db, user_id, topic, difficulty=None, mate_in=None):
-    result = _start04(db, user_id, topic, difficulty, mate_in)
+def start_session(db, user_id, topic, difficulty=None, mate_in=None, exercise_id=None):
+    result = _start04(db, user_id, topic, difficulty, mate_in, exercise_id)
     if result is None: return None
     with connect(db) as c:
         row, line, branches = _metadata(c, result['session_id'], user_id)
